@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1A1214">
+<meta name="description" content="Survive the Airport: open-world zombie survival at Meadowfield airport — loot, craft, build a base, find survivors. Plus the classic round-based co-op mode. Keyboard and mouse.">
+<title>Survive the Airport</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+
+<!-- crosshair = the virtual cursor -->
+<div id="cursor" class="cursor hidden" aria-hidden="true">
+  <i class="l t"></i><i class="l b"></i><i class="l lft"></i><i class="l rgt"></i><i class="dot"></i>
+  <div id="hitmark" class="hitmark"><i></i><i></i><i></i><i></i></div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="vignette" class="vignette"></div>
+  <div class="tl">
+    <div class="ptsbox"><span class="ptslbl">POINTS</span><span id="pts" class="pts">500</span><div id="pops" class="pops"></div></div>
+    <div id="perkIcons" class="perkicons"></div>
+  </div>
+  <div class="tc">
+    <div id="phaseTxt" class="phase"></div>
+    <div id="zoneToast" class="zonetoast"></div>
+    <div id="toasts" class="toasts"></div>
+  </div>
+  <div class="tr">
+    <canvas id="mini" width="200" height="200"></canvas>
+    <div id="netChip" class="netchip hidden"></div>
+  </div>
+  <div class="bl">
+    <div id="roundNum" class="roundnum"></div>
+    <div class="bars">
+      <div class="bar hp"><div id="hpFill" class="fill"></div><span id="hpTxt" class="btxt"></span></div>
+      <div class="bar st"><div id="stFill" class="fill"></div></div>
+    </div>
+  </div>
+  <div class="br">
+    <div id="wSlots" class="slots"></div>
+    <div class="wname" id="wName"></div>
+    <div class="ammo"><span id="wMag" class="mag">8</span><span class="sep">/</span><span id="wRes" class="res">72</span></div>
+    <div id="nades" class="nades"></div>
+    <div id="reloadTip" class="reloadtip hidden"></div>
+  </div>
+  <div id="prompt" class="prompt hidden"><div id="promptTxt"></div><div id="promptBar" class="pbar hidden"><i id="promptFill"></i></div></div>
+  <div id="roundBig" class="roundbig"></div>
+  <div id="downVeil" class="downveil hidden"><div id="downTxt"></div></div>
+  <div id="zLeft"></div>
+</div>
+<!-- survival HUD: minimal on screen, the rest in panels -->
+<div id="shud" class="hidden">
+  <div id="sVig" class="vignette"></div>
+  <div id="sMarks" class="smarks"></div>
+  <div class="tc"><div id="sZone" class="zonetoast"></div><div id="sToasts" class="toasts"></div></div>
+  <div id="sBanner" class="sbanner"></div>
+  <div id="sTrack" class="strack hidden"></div>
+  <div id="sTip" class="stip"></div>
+  <div id="sLoot" class="sloot"></div>
+  <div id="sXp" class="sxp"></div>
+  <div id="sWarn" class="swarn"></div>
+  <div id="sStam" class="sstam full"><i></i></div>
+  <div id="sAmmo" class="sammo hidden"></div>
+  <div id="sHot" class="shot"></div>
+  <div id="sPrompt" class="prompt hidden"><div id="sPromptTxt"></div><div id="sPromptBar" class="pbar hidden"><i id="sPromptFill"></i></div></div>
+  <div id="sPass" class="spass hidden"></div>
+  <div id="sPanel" class="spanel hidden"></div>
+  <div id="sDown" class="sdown hidden"></div>
+  <div id="sNet" class="snet hidden"></div>
+  <div id="sSleep" class="ssleep"></div>
+</div>
+<div id="store" class="store hidden"></div>
+<div id="perkPick" class="perkpick hidden"></div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div class="mcard">
+    <div class="logo"><span class="l1">SURVIVE THE</span><span class="l2">AIRPORT</span></div>
+    <div class="mtag">Your flight landed into the end of the world. Scavenge, build, find survivors — and live through the nights.</div>
+    <div class="namerow">
+      <input id="nameIn" maxlength="16" placeholder="Your name" autocomplete="off">
+      <button id="lookBtn" class="ghost" title="New look">🎲 Look</button>
+    </div>
+    <div class="mbtns">
+      <button class="big red hidden" id="contBtn">Continue</button>
+      <button class="big red" id="newBtn">New Game</button>
+      <button class="big" id="soloBtn">Rounds <small>classic solo</small></button>
+      <button class="big" id="coopBtn">Co-op Rounds</button>
+      <button class="big" id="setBtn">Settings</button>
+      <button class="big" id="ctlBtn">Controls</button>
+      <a class="big" id="modelsBtn" href="gallery.html" style="display:block;text-align:center;text-decoration:none;color:inherit">Models</a>
+    </div>
+    <div class="best" id="bestTxt"></div>
+    <div class="fine">PC game · keyboard and mouse · Click the game to capture the mouse, Esc to pause · Survival saves automatically</div>
+  </div>
+</div>
+
+<div id="confirmNew" class="screen hidden">
+  <div class="mcard">
+    <div class="sh"><button class="back" data-back>‹ Back</button><span>Start over?</span></div>
+    <div class="fine" id="confirmTxt">You have a survival game in progress. A new game replaces it.</div>
+    <button class="big red" id="confirmYes">Start a new game</button>
+  </div>
+</div>
+
+<div id="coop" class="screen hidden">
+  <div class="mcard">
+    <div class="sh"><button class="back" data-back>‹ Back</button><span>Co-op (up to 4)</span></div>
+    <button class="big red" id="hostSurvBtn">Host Survival <small id="hostSurvSub">new airport</small></button>
+    <button class="big" id="hostBtn">Host Rounds</button>
+    <div class="or">or join a friend</div>
+    <div class="joinrow"><input id="codeIn" maxlength="6" placeholder="ROOM CODE" autocomplete="off"><button class="big" id="joinBtn">Join</button></div>
+    <label class="chk"><input type="checkbox" id="localChk"> Same computer (two browser tabs, no internet needed)</label>
+    <div class="fine" id="coopNote">The host shares the 5-letter room code shown on their screen; joining picks up whichever mode they host (Survival or Rounds). In Survival the host's save is the shared world, and each player keeps their own suitcase, stats and skills. Online rooms use the same live service as Meadowfield co-op.</div>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="mcard">
+    <div class="sh"><button class="back" data-back>‹ Back</button><span>Settings</span></div>
+    <label class="rng">Master volume <input type="range" id="sMaster" min="0" max="1" step="0.05"><output></output></label>
+    <label class="rng">Music volume <input type="range" id="sMusic" min="0" max="1" step="0.05"><output></output></label>
+    <label class="rng">Effects volume <input type="range" id="sSfx" min="0" max="1" step="0.05"><output></output></label>
+    <label class="rng">Mouse sensitivity <input type="range" id="sSens" min="0.3" max="3" step="0.05"><output></output></label>
+    <label class="rng">Camera distance <input type="range" id="sCam" min="0.75" max="1.35" step="0.05"><output></output></label>
+    <label class="chk"><input type="checkbox" id="sIntro"> Play the opening cutscene when a new survival game starts</label>
+    <label class="chk"><input type="checkbox" id="sShadows"> Shadows</label>
+    <label class="chk"><input type="checkbox" id="sFps"> Show FPS</label>
+  </div>
+</div>
+
+<div id="controls" class="screen hidden">
+  <div class="mcard wide">
+    <div class="sh"><button class="back" data-back>‹ Back</button><span>Controls</span></div>
+    <div class="ctl">
+      <div class="ch">Survive the Airport</div>
+      <div><kbd>Left click</kbd><span>Attack with what you hold: shoot, swing, throw (or eat/use it)</span></div>
+      <div><kbd>E</kbd><span>Hold to search bags, lockers and shelves · press to talk, open doors, chests, sleep</span></div>
+      <div><kbd>1</kbd>–<kbd>6</kbd><kbd>Wheel</kbd><span>Hotbar: pick what you hold</span></div>
+      <div><kbd>Tab</kbd><span>Suitcase (inventory): hover an item, <b>E</b> use · <b>G</b> drop · <b>F</b> give · <b>1–6</b> put on hotbar</span></div>
+      <div><kbd>B</kbd><span>Boarding pass: health, hunger, thirst, stamina, days survived</span></div>
+      <div><kbd>C</kbd><kbd>X</kbd><kbd>K</kbd><kbd>M</kbd><span>Crafting · Build mode (R rotates) · Skill tree · Map</span></div>
+      <div><kbd>L</kbd><kbd>V</kbd><span>Flashlight · Quick melee</span></div>
+      <div class="ch">Both modes</div>
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move: W is always up the screen (away from the camera), S toward it, A/D sideways</span></div>
+      <div><kbd>Mouse</kbd><span>Aim: your survivor faces and shoots wherever the crosshair is</span></div>
+      <div><kbd>Left click</kbd><span>Shoot</span></div>
+      <div><kbd>Right click</kbd><span>Aim down sights: tighter spread, view looks further ahead (scoped guns more)</span></div>
+      <div><kbd>R</kbd><span>Reload</span></div>
+      <div><kbd>Shift</kbd><span>Sprint (uses stamina; you can't shoot while sprinting)</span></div>
+      <div><kbd>E</kbd><span>Rounds: open doors, buy wall guns, shop, hold to revive a teammate</span></div>
+      <div><kbd>1</kbd><kbd>2</kbd><kbd>V</kbd><kbd>G</kbd><span>Rounds: switch weapons · melee · throw a grenade</span></div>
+      <div><kbd>Space</kbd><span>Jump</span></div>
+      <div><kbd>Middle mouse</kbd><span>Hold and drag to turn the camera (W still means "away from the camera")</span></div>
+      <div><kbd>Esc</kbd><span>Pause menu</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen dim hidden">
+  <div class="mcard">
+    <div class="sh"><span>Paused</span></div>
+    <div class="fine" id="pauseNote"></div>
+    <button class="big red" id="resumeBtn">Resume</button>
+    <button class="big" id="pSetBtn">Settings</button>
+    <button class="big" id="pCtlBtn">Controls</button>
+    <button class="big" id="quitBtn">Quit to menu</button>
+  </div>
+</div>
+
+<div id="over" class="screen dim hidden">
+  <div class="mcard">
+    <div class="overt">YOU DIDN'T MAKE IT</div>
+    <div class="overr" id="overRound"></div>
+    <div id="overStats" class="ostats"></div>
+    <div class="best" id="overBest"></div>
+    <button class="big red" id="restartBtn">Restart</button>
+    <button class="big" id="menuBtn">Main menu</button>
+  </div>
+</div>
+
+<!-- opening cutscene: letterbox, subtitles, fades -->
+<div id="cine" class="cine hidden">
+  <div class="lb top"></div><div class="lb bot"></div>
+  <div id="cineCard" class="cinecard"></div>
+  <div id="subs" class="subs"></div>
+  <div id="skipTip" class="skiptip hidden">Esc to skip</div>
+  <div id="fade" class="fade"></div>
+</div>
+<div id="fps" class="fps hidden"></div>
+<div id="clickTo" class="clickto hidden">Click to capture the mouse</div>
+<div id="fatal" class="fatal hidden"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

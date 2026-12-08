@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models · Survive the Airport</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #EEF1F4; color: #23272E; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #wrap { display: flex; height: 100%; }
+  #side { width: 290px; flex: none; display: flex; flex-direction: column; background: #FFFFFF; border-right: 1px solid #D9DEE4; }
+  #side header { padding: 14px 16px 10px; border-bottom: 1px solid #E6E9ED; }
+  #side h1 { margin: 0; font-size: 16px; letter-spacing: .4px; }
+  #side a { color: #B5362C; text-decoration: none; font-weight: 600; font-size: 13px; }
+  #side a:hover { text-decoration: underline; }
+  #list { list-style: none; margin: 0; padding: 6px 0 16px; overflow-y: auto; flex: 1; }
+  #list li { padding: 4px 16px; cursor: pointer; font-size: 13px; color: #3A404A; }
+  #list li:hover { background: #F1F3F6; }
+  #list li.on { background: #FCE9E6; color: #8E1E17; font-weight: 700; }
+  #list li.grp { cursor: default; padding: 12px 16px 4px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #8A919B; background: none; }
+  #stage { position: relative; flex: 1; min-width: 0; }
+  #gl { width: 100%; height: 100%; display: block; }
+  #label { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-size: 24px; font-weight: 800; pointer-events: none; }
+  #label small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #7A818B; margin-bottom: 2px; }
+  #nav { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 12px; }
+  #nav button { font: 700 15px system-ui, sans-serif; padding: 10px 22px; border-radius: 9px; border: 1px solid #C8CED6; background: #FFFFFF; color: #23272E; cursor: pointer; }
+  #nav button:hover { background: #F4F6F8; }
+  #hint { position: absolute; right: 14px; bottom: 8px; font-size: 11px; color: #8A919B; }
+  @media (max-width: 720px) { #side { display: none; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <aside id="side">
+    <header>
+      <h1>Survive the Airport · Models</h1>
+      <a href="index.html">‹ Back to the game</a>
+    </header>
+    <ul id="list"></ul>
+  </aside>
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="label"></div>
+    <div id="nav"><button id="prev">‹ Previous</button><button id="next">Next ›</button></div>
+    <div id="hint">← → to browse · gallery.html?i=N opens model N</div>
+  </main>
+</div>
+<script type="module" src="js/gallery.js"></script>
+</body>
+</html>
